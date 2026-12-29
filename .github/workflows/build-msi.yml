@@ -3,7 +3,7 @@ name: Build Bluetooth ActiveX MSI
 on:
   push:
     branches: [ main, master ]
-  workflow_dispatch:   # מאפשר להריץ ידנית
+  workflow_dispatch:
 
 jobs:
   build:
@@ -34,10 +34,10 @@ jobs:
       - name: Install WiX Toolset
         run: dotnet tool install --global wix
 
-      - name: Build MSI
+      - name: Accept WiX EULA + Build MSI
         run: |
-          wix build BluetoothActiveX.wxs -o BluetoothActiveXSetup.msi
-        working-directory: ${{ github.workspace }}
+          wix eula accept wix7
+          wix build BluetoothActiveX.wxs -o BluetoothActiveXSetup.msi -acceptEula wix7
 
       - name: Upload MSI Artifact
         uses: actions/upload-artifact@v4
