@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <Package
+      Name="Bluetooth ActiveX Control"
+      Manufacturer="YourOrganization"
+      Version="1.0.0.0"
+      UpgradeCode="A1B2C3D4-E5F6-7890-ABCD-EF1234567890"
+      Language="1033"
+      Codepage="1252">
+
+    <SummaryInformation
+        Description="ActiveX/COM control that allows Internet Explorer pages to scan and pair Bluetooth devices"
+        Manufacturer="YourOrganization" />
+
+    <MajorUpgrade
+        DowngradeErrorMessage="A newer version of [ProductName] is already installed. Setup will now exit."
+        Schedule="afterInstallInitialize" />
+
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- התקנה ל-Program Files (x86) כי אנחנו בונים x86 -->
+    <StandardDirectory Id="ProgramFilesFolder">
+      <Directory Id="INSTALLFOLDER" Name="BluetoothActiveX" />
+    </StandardDirectory>
+
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Component Id="MainDll" Guid="2A1B3C4D-5E6F-7A8B-9C0D-1E2F3A4B5C6D">
+        <File Id="BluetoothActiveXDll"
+              Source="bin\Release\net48\BluetoothActiveX.dll"
+              KeyPath="yes"
+              Checksum="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <Feature Id="MainFeature" Title="Bluetooth ActiveX Control" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+    </Feature>
+
+    <!-- נתיב ל-RegAsm של .NET Framework 4.x (32-bit) -->
+    <Property Id="REGASMPATH" Value="[WindowsFolder]Microsoft.NET\Framework\v4.0.30319\RegAsm.exe" />
+
+    <!-- רישום COM בזמן התקנה -->
+    <CustomAction Id="RegisterCom"
+                  ExeCommand="&quot;[REGASMPATH]&quot; &quot;[#BluetoothActiveXDll]&quot; /codebase"
+                  Directory="INSTALLFOLDER"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="check" />
+
+    <!-- ביטול רישום בזמן הסרה -->
+    <CustomAction Id="UnregisterCom"
+                  ExeCommand="&quot;[REGASMPATH]&quot; &quot;[#BluetoothActiveXDll]&quot; /unregister"
+                  Directory="INSTALLFOLDER"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="ignore" />
+
+    <InstallExecuteSequence>
+      <Custom Action="RegisterCom" After="InstallFiles">NOT Installed</Custom>
+      <Custom Action="UnregisterCom" Before="RemoveFiles">Installed AND NOT REINSTALL AND NOT UPGRADINGPRODUCTCODE</Custom>
+    </InstallExecuteSequence>
+
+  </Package>
+</Wix>
