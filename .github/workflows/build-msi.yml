@@ -31,13 +31,11 @@ jobs:
         env:
           CI: true
 
-      - name: Install WiX Toolset
-        run: dotnet tool install --global wix
+      - name: Install WiX Toolset v5 (without OSMF EULA)
+        run: dotnet tool install --global wix --version 5.0.2
 
-      - name: Accept WiX EULA + Build MSI
-        run: |
-          wix eula accept wix7
-          wix build BluetoothActiveX.wxs -o BluetoothActiveXSetup.msi -acceptEula wix7
+      - name: Build MSI
+        run: wix build BluetoothActiveX.wxs -o BluetoothActiveXSetup.msi
 
       - name: Upload MSI Artifact
         uses: actions/upload-artifact@v4
