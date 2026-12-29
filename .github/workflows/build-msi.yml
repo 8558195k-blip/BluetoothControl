@@ -1,0 +1,47 @@
+name: Build Bluetooth ActiveX MSI
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:   # מאפשר להריץ ידנית
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Restore
+        run: dotnet restore
+        env:
+          CI: true
+
+      - name: Build DLL (x86 / Release)
+        run: dotnet build -c Release -p:PlatformTarget=x86
+        env:
+          CI: true
+
+      - name: Install WiX Toolset
+        run: dotnet tool install --global wix
+
+      - name: Build MSI
+        run: |
+          wix build BluetoothActiveX.wxs -o BluetoothActiveXSetup.msi
+        working-directory: ${{ github.workspace }}
+
+      - name: Upload MSI Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BluetoothActiveX-MSI
+          path: BluetoothActiveXSetup.msi
+          if-no-files-found: error
