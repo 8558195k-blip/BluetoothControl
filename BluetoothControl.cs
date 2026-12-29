@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using System.Text;
 using InTheHand.Net;
 using InTheHand.Net.Bluetooth;
 using InTheHand.Net.Sockets;
@@ -83,6 +82,7 @@ namespace BluetoothActiveX
             try
             {
                 var addr = BluetoothAddress.Parse(address.Trim());
+
                 if (string.IsNullOrEmpty(pin))
                     return BluetoothSecurity.PairRequest(addr, null);
 
@@ -100,7 +100,9 @@ namespace BluetoothActiveX
             {
                 using (var client = new BluetoothClient())
                 {
-                    var devices = client.PairedDevices;
+                    // בגרסה 3.5.0 אין מאפיין PairedDevices
+                    // משתמשים ב-DiscoverDevices עם authenticated=true + remembered=true
+                    var devices = client.DiscoverDevices(255, true, true, false);
                     var results = new List<string>();
 
                     foreach (var d in devices)
