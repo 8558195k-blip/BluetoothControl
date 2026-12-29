@@ -18,7 +18,7 @@
 
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
-    <!-- התקנה לתיקיית המשתמש (לא דורש מנהל) -->
+    <!-- התקנה לתיקיית המשתמש -->
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="INSTALLFOLDER" Name="BluetoothActiveX" />
     </StandardDirectory>
@@ -36,22 +36,18 @@
       <ComponentGroupRef Id="ProductComponents" />
     </Feature>
 
-    <!-- נתיב ל-RegAsm -->
-    <Property Id="REGASMPATH" Value="[WindowsFolder]Microsoft.NET\Framework\v4.0.30319\RegAsm.exe" />
-
-    <!-- רישום COM (רץ כמשתמש רגיל) -->
+    <!-- רישום COM כ-Immediate (רץ כמשתמש, יותר יציב ב-perUser) -->
     <CustomAction Id="RegisterCom"
-                  ExeCommand="&quot;[REGASMPATH]&quot; &quot;[#BluetoothActiveXDll]&quot; /codebase"
                   Directory="INSTALLFOLDER"
-                  Execute="deferred"
+                  ExeCommand="[WindowsFolder]Microsoft.NET\Framework\v4.0.30319\RegAsm.exe &quot;[#BluetoothActiveXDll]&quot; /codebase"
+                  Execute="immediate"
                   Impersonate="yes"
-                  Return="check" />
+                  Return="ignore" />
 
-    <!-- ביטול רישום -->
     <CustomAction Id="UnregisterCom"
-                  ExeCommand="&quot;[REGASMPATH]&quot; &quot;[#BluetoothActiveXDll]&quot; /unregister"
                   Directory="INSTALLFOLDER"
-                  Execute="deferred"
+                  ExeCommand="[WindowsFolder]Microsoft.NET\Framework\v4.0.30319\RegAsm.exe &quot;[#BluetoothActiveXDll]&quot; /unregister"
+                  Execute="immediate"
                   Impersonate="yes"
                   Return="ignore" />
 
