@@ -6,7 +6,8 @@
       Manufacturer="YourOrganization"
       Version="1.0.0.0"
       UpgradeCode="A1B2C3D4-E5F6-7890-ABCD-EF1234567890"
-      Language="1033">
+      Language="1033"
+      Scope="perUser">
 
     <SummaryInformation
         Description="ActiveX/COM control that allows Internet Explorer pages to scan and pair Bluetooth devices"
@@ -17,8 +18,8 @@
 
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
-    <!-- התקנה ל-Program Files (x86) כי אנחנו בונים x86 -->
-    <StandardDirectory Id="ProgramFilesFolder">
+    <!-- התקנה לתיקיית המשתמש (לא דורש מנהל) -->
+    <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="INSTALLFOLDER" Name="BluetoothActiveX" />
     </StandardDirectory>
 
@@ -35,23 +36,23 @@
       <ComponentGroupRef Id="ProductComponents" />
     </Feature>
 
-    <!-- נתיב ל-RegAsm של .NET Framework 4.x (32-bit) -->
+    <!-- נתיב ל-RegAsm -->
     <Property Id="REGASMPATH" Value="[WindowsFolder]Microsoft.NET\Framework\v4.0.30319\RegAsm.exe" />
 
-    <!-- רישום COM בזמן התקנה -->
+    <!-- רישום COM (רץ כמשתמש רגיל) -->
     <CustomAction Id="RegisterCom"
                   ExeCommand="&quot;[REGASMPATH]&quot; &quot;[#BluetoothActiveXDll]&quot; /codebase"
                   Directory="INSTALLFOLDER"
                   Execute="deferred"
-                  Impersonate="no"
+                  Impersonate="yes"
                   Return="check" />
 
-    <!-- ביטול רישום בזמן הסרה -->
+    <!-- ביטול רישום -->
     <CustomAction Id="UnregisterCom"
                   ExeCommand="&quot;[REGASMPATH]&quot; &quot;[#BluetoothActiveXDll]&quot; /unregister"
                   Directory="INSTALLFOLDER"
                   Execute="deferred"
-                  Impersonate="no"
+                  Impersonate="yes"
                   Return="ignore" />
 
     <InstallExecuteSequence>
