@@ -6,16 +6,14 @@
       Manufacturer="YourOrganization"
       Version="1.0.0.0"
       UpgradeCode="A1B2C3D4-E5F6-7890-ABCD-EF1234567890"
-      Language="1033"
-      Codepage="1252">
+      Language="1033">
 
     <SummaryInformation
         Description="ActiveX/COM control that allows Internet Explorer pages to scan and pair Bluetooth devices"
         Manufacturer="YourOrganization" />
 
     <MajorUpgrade
-        DowngradeErrorMessage="A newer version of [ProductName] is already installed. Setup will now exit."
-        Schedule="afterInstallInitialize" />
+        DowngradeErrorMessage="A newer version of [ProductName] is already installed. Setup will now exit." />
 
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
@@ -57,8 +55,8 @@
                   Return="ignore" />
 
     <InstallExecuteSequence>
-      <Custom Action="RegisterCom" After="InstallFiles">NOT Installed</Custom>
-      <Custom Action="UnregisterCom" Before="RemoveFiles">Installed AND NOT REINSTALL AND NOT UPGRADINGPRODUCTCODE</Custom>
+      <Custom Action="RegisterCom" After="InstallFiles" Condition="NOT Installed" />
+      <Custom Action="UnregisterCom" Before="RemoveFiles" Condition="Installed AND NOT REINSTALL AND NOT UPGRADINGPRODUCTCODE" />
     </InstallExecuteSequence>
 
   </Package>
