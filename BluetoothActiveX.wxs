@@ -24,19 +24,30 @@
     </StandardDirectory>
 
     <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+
+      <!-- ה-DLL הראשי -->
       <Component Id="MainDll" Guid="2A1B3C4D-5E6F-7A8B-9C0D-1E2F3A4B5C6D">
         <File Id="BluetoothActiveXDll"
               Source="bin\Release\net48\BluetoothActiveX.dll"
               KeyPath="yes"
               Checksum="yes" />
       </Component>
+
+      <!-- התלות של 32feet.NET (חובה!) -->
+      <Component Id="InTheHandDll" Guid="3B2C4D5E-6F7A-8B9C-0D1E-2F3A4B5C6D7E">
+        <File Id="InTheHandNetPersonalDll"
+              Source="bin\Release\net48\InTheHand.Net.Personal.dll"
+              KeyPath="yes"
+              Checksum="yes" />
+      </Component>
+
     </ComponentGroup>
 
     <Feature Id="MainFeature" Title="Bluetooth ActiveX Control" Level="1">
       <ComponentGroupRef Id="ProductComponents" />
     </Feature>
 
-    <!-- רישום COM כ-Immediate (רץ כמשתמש, יותר יציב ב-perUser) -->
+    <!-- רישום COM -->
     <CustomAction Id="RegisterCom"
                   Directory="INSTALLFOLDER"
                   ExeCommand="[WindowsFolder]Microsoft.NET\Framework\v4.0.30319\RegAsm.exe &quot;[#BluetoothActiveXDll]&quot; /codebase"
