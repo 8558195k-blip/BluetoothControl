@@ -1,8 +1,7 @@
-name: Build Bluetooth ActiveX MSI
+name: Build DLLs
 
 on:
   push:
-    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
@@ -10,36 +9,33 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
 
-      - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v2
+      - name: Build
+        run: dotnet build BluetoothActiveX.csproj -c Release -p:PlatformTarget=x86
 
-      - name: Restore
-        run: dotnet restore
-        env:
-          CI: true
+      - name: Collect DLLs and create REG file
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item bin/Release/net48/BluetoothActiveX.dll, bin/Release/net48/InTheHand.Net.Personal.dll out -ErrorAction Stop
 
-      - name: Build DLL (x86 / Release)
-        run: dotnet build -c Release -p:PlatformTarget=x86
-        env:
-          CI: true
+          & "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\RegAsm.exe" out\BluetoothActiveX.dll /codebase /regfile:out\register.reg
+          if ($LASTEXITCODE -ne 0) { throw "RegAsm failed" }
 
-      - name: Install WiX Toolset v5 (without OSMF EULA)
-        run: dotnet tool install --global wix --version 5.0.2
+          # Point the registry at the folder on the target PC, in the 32-bit registry view
+          $target = 'file:///C:/Program Files (x86)/BluetoothActiveX/BluetoothActiveX.dll'
+          $reg = Get-Content out\register.reg -Raw
+          $reg = $reg -replace '"CodeBase"="[^"]*"', "`"CodeBase`"=`"$target`""
+          $reg = $reg.Replace('HKEY_CLASSES_ROOT\CLSID\', 'HKEY_CLASSES_ROOT\WOW6432Node\CLSID\')
+          if (-not $reg.Contains($target)) { throw "CodeBase was not set" }
+          Set-Content out\register.reg $reg -Encoding ascii
 
-      - name: Build MSI
-        run: wix build BluetoothActiveX.wxs -o BluetoothActiveXSetup.msi
-
-      - name: Upload MSI Artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: BluetoothActiveX-MSI
-          path: BluetoothActiveXSetup.msi
-          if-no-files-found: error
+          name: BluetoothActiveX-DLLs
+          path: out/
