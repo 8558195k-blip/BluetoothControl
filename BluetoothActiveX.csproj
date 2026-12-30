@@ -1,20 +1,22 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <!-- net48 = .NET Framework 4.8. Required for classic COM interop used by IE ActiveX. -->
     <TargetFramework>net48</TargetFramework>
     <OutputType>Library</OutputType>
     <RootNamespace>BluetoothActiveX</RootNamespace>
     <AssemblyName>BluetoothActiveX</AssemblyName>
-    <PlatformTarget>x86</PlatformTarget>
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
 
-    <!-- חשוב: לא לרשום COM בזמן בנייה ב-CI -->
-    <RegisterForComInterop Condition="'$(CI)' != 'true'">true</RegisterForComInterop>
-    <RegisterForComInterop Condition="'$(CI)' == 'true'">false</RegisterForComInterop>
+    <!-- IMPORTANT: build as x86 if you run 32-bit Internet Explorer (the common case). -->
+    <PlatformTarget>x86</PlatformTarget>
+
+    <!-- No RegisterForComInterop: the MSI registers the DLL with RegAsm on the target machine. -->
+
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- גרסה היציבה האחרונה של 32feet הקלאסי -->
+    <!-- Bluetooth classic + BLE library -->
     <PackageReference Include="32feet.NET" Version="3.5.0" />
   </ItemGroup>
 
